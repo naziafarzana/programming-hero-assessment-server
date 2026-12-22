@@ -415,6 +415,81 @@ router.get(
   }
 );
 
+
+
+// DELETE: Customer deletes their own cancelled order
+router.delete(
+  "/my-orders/:orderId",
+  authenticate,
+  authorize("CUSTOMER"),
+  async (req, res) => {
+    try {
+      const orderId = String(req.params.orderId);
+
+      const result = await prisma.$transaction(async (tx) => {
+        const order = await tx.order.findFirst({
+          where: {
+            id: orderId,
+            customerId: req.user!.id,
+            status: "CANCELLED",
+          },
+          include: {
+            payment: true,
+          },
+        });
+
+        if (!order) {
+          return {
+            success: false,
+            status: 404,
+            message: "Cancelled order not found",
+          };
+        }
+
+        if (order.payment?.status === "PAID") {
+          return {
+            success: false,
+            status: 400,
+            message: "Paid orders cannot be deleted",
+          };
+        }
+
+        await tx.payment.deleteMany({
+          where: { orderId: order.id },
+        });
+
+        await tx.orderItem.deleteMany({
+          where: { orderId: order.id },
+        });
+
+        await tx.order.delete({
+          where: { id: order.id },
+        });
+
+        return {
+          success: true,
+          status: 200,
+          message: "Cancelled order deleted successfully",
+        };
+      });
+
+      return res.status(result.status).json({
+        success: result.success,
+        message: result.message,
+      });
+    } catch (error) {
+      console.error("Delete order error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to delete order",
+      });
+    }
+  }
+);
+
+
+
 // GET: Orders containing this seller's products
 router.get(
   "/seller-orders",
