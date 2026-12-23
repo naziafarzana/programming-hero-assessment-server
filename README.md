@@ -2,10 +2,10 @@
 
 ShopSphere is a full-stack small business store application. This repository contains the Express REST API, authentication and authorization logic, database operations, order management, and SSLCommerz payment integration.
 
-## Live API
+## Live Application
 
-- Backend: [Add deployed Render URL]
-- Frontend: [Add deployed Vercel URL]
+- **Backend API:** https://shopsphere-api-b0hi.onrender.com/
+- **Frontend:** https://programming-hero-assessment-client.vercel.app/
 
 ## Responsibilities
 
@@ -72,7 +72,6 @@ CLIENT_URL="http://localhost:3000"
 SERVER_URL="http://localhost:5000"
 
 GOOGLE_CLIENT_ID="your_google_oauth_client_id"
-GOOGLE_CLIENT_SECRET="your_google_oauth_client_secret"
 ```
 
 Use your own credentials. Never commit `.env` or expose private secrets.
